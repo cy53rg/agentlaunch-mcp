@@ -1,0 +1,46 @@
+# Questbook Application Pack: Agent Launch Flash Grants (Domain B)
+
+Target Program: **Agent Launch Flash Grants** (Questbook ID `6a20159722bc41779bac6752`)
+Domain: **Domain B: Agent Infrastructure & Tooling**
+Recommended Ask: **$2,500 USD (paid in FET on BNB Chain)**
+Structure: **Flash Grant (1 Milestone)**
+
+---
+
+## Form Fields (Ready to Copy-Paste)
+
+### 1. Applicant Name / Team & Public Links
+- **Builder / Team:** MeshFrontLab
+- **GitHub:** `https://github.com/cy53rg`
+- **Public Artifact Repo:** `https://github.com/cy53rg/agentlaunch-mcp`
+- **X (Twitter):** `<PASTE YOUR X HANDLE HERE>`
+- **BSC Payout Wallet (EIP-55 Checksummed):** `<PASTE YOUR EIP-55 CHECKSUMMED BSC WALLET ADDRESS HERE>`
+
+### 2. Domain
+`Domain B: Agent Infrastructure & Tooling`
+
+### 3. Project Title
+`agentlaunch-mcp: Open-Source MCP Server, BSC Preflight Verifier & x402 FET Payment Rail for Agent Launch`
+
+### 4. One-Paragraph Description
+`agentlaunch-mcp` is an open-source, MIT-licensed TypeScript MCP server, CLI, and reusable SDK (`viem` + `@modelcontextprotocol/sdk` + `zod`) built specifically for Fetch.ai Agent Launch and BNB Chain AI agents. It ships three composable primitives already working and tested today: (1) on-chain BNB Chain preflight verification (`bsc_preflight_token`, `bsc_preflight_wallet`) checking bytecode, EIP-1967 upgradeable proxy slots, ERC-20 metadata, and BNB gas + FET balances; (2) a dry-run-safe Agent Launch `tokenize()` payload planner and token inspector compatible with `@fetchai/agent-launch-sdk`; and (3) a reusable x402 HTTP 402 payment rail (`createX402Gate`, `verifyX402BscPayment`, `InMemoryReplayStore`) that lets any builder monetize MCP tools or HTTP APIs natively in FET (`0x031b41e504677879370e9dbcf937283a8691fa7f`), USDC, or USDT on BNB Chain with on-chain `Transfer` log verification and replay protection.
+
+### 5. Working Artifact & Proof of Execution
+- **Public GitHub Repo (with incremental commit history & GitHub Actions CI):** `https://github.com/cy53rg/agentlaunch-mcp`
+- **Automated Tests:** 18 Vitest unit and integration tests passing across BSC preflight, Agent Launch planning, x402 challenge/receipt verification, replay protection, and MCP server instantiation (`npm test`).
+- **Interactive Browser Playground:** `web/index.html` (live BNB Chain JSON-RPC preflight + x402 FET challenge builder + dry-run tokenize planner, configured for GitHub Pages deployment).
+- **Runnable Examples:** `examples/mcp-client-config.json` and `examples/x402-http-server.ts`.
+
+### 6. Specific Amount Requested & Itemized Use of Funds ($2,500 USD in FET)
+- **$1,000:** Publish `agentlaunch-mcp` v1.0 to npm + register in public MCP directories + add live `@fetchai/agent-launch-sdk` execution adapter and BSC Testnet integration suite.
+- **$900:** Extend the x402 BSC payment rail with Redis/SQLite persistent replay storage, Express/Hono/Next.js middleware adapters, and a Python `uagents-adapter` bridge so Fetch.ai `uAgents` and ASI:One agents can consume paid MCP tools natively.
+- **$600:** Hosted public demo deployment, developer documentation, and end-to-end video walkthrough showing an AI agent running preflight, launching a token via handoff link, and settling an x402 FET tool call on BNB Chain.
+
+### 7. Milestone (Single Milestone for Flash Grant)
+- **Milestone 1 Title:** `v1.0 npm Release, Live Agentverse/ASI:One Bridge & Public x402 BSC Demo`
+- **Target Date:** `2027-01-10` (14 days from submission)
+- **Concrete Deliverables:**
+  1. Published `agentlaunch-mcp` npm package (`npx -y agentlaunch-mcp serve`) with green CI on Node 20 and 22.
+  2. Verified BSC Mainnet/Testnet x402 FET settlement demo and live hosted playground URL.
+  3. Copy-paste integration templates for Claude Desktop, Cursor, Express/Node HTTP servers, and Fetch.ai `uAgents` / ASI:One.
+- **KPIs:** npm package published, GitHub Actions CI green, public playground live, integration templates verified on BSC.
