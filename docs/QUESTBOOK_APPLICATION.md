@@ -28,9 +28,9 @@ Structure: **Flash Grant (1 Milestone)**
 
 ### 5. Working Artifact & Proof of Execution
 - **Public GitHub Repo (with incremental commit history & GitHub Actions CI):** `https://github.com/cy53rg/agentlaunch-mcp`
-- **Automated Tests:** 18 Vitest unit and integration tests passing across BSC preflight, Agent Launch planning, x402 challenge/receipt verification, replay protection, and MCP server instantiation (`npm test`).
-- **Interactive Browser Playground:** `web/index.html` (live BNB Chain JSON-RPC preflight + x402 FET challenge builder + dry-run tokenize planner, configured for GitHub Pages deployment).
-- **Runnable Examples:** `examples/mcp-client-config.json` and `examples/x402-http-server.ts`.
+- **Automated Tests:** 20 Vitest unit and integration tests passing across BSC preflight, Agent Launch planning, x402 challenge/receipt verification, crash-safe `FileReplayStore` persistence across restarts, `withX402Bsc` Web Fetch/Next.js/Hono handler gating, and MCP server instantiation (`npm test`).
+- **Interactive Browser Playground:** `https://cy53rg.github.io/agentlaunch-mcp/` (live BNB Chain JSON-RPC preflight + x402 FET challenge builder + dry-run tokenize planner, deployed green via GitHub Pages).
+- **Runnable Multi-Language Examples:** `examples/mcp-client-config.json` (Claude/Cursor/Windsurf), `examples/x402-http-server.ts` (Node.js HTTP), and `examples/uagent_bridge.py` (Python Fetch.ai `uAgents` / ASI:One bridge).
 
 ### 6. Specific Amount Requested & Itemized Use of Funds ($2,500 USD in FET)
 - **$1,000:** Publish `agentlaunch-mcp` v1.0 to npm + register in public MCP directories + add live `@fetchai/agent-launch-sdk` execution adapter and BSC Testnet integration suite.

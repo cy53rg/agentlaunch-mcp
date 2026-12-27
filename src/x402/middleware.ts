@@ -101,3 +101,32 @@ export function createX402Gate(config: X402GateConfig) {
     };
   };
 }
+
+/**
+ * Drop-in Fetch API / Next.js App Router / Hono / Cloudflare Workers wrapper.
+ * Automatically responds with HTTP 402 + X-PAYMENT-REQUIRED until a valid BSC FET/USDC/USDT proof is provided.
+ */
+export function withX402Bsc(
+  config: X402GateConfig,
+  handler: (request: Request, verification: X402VerificationResult) => Promise<Response> | Response
+) {
+  const evaluate = createX402Gate(config);
+
+  return async function x402ProtectedHandler(request: Request): Promise<Response> {
+    const headerRecord: Record<string, string | undefined> = {
+      "x-payment": request.headers.get("x-payment") ?? undefined,
+      "payment-signature": request.headers.get("payment-signature") ?? undefined,
+    };
+
+    const decision = await evaluate(headerRecord);
+    if (!decision.allowed) {
+      return new Response(JSON.stringify(decision.body), {
+        status: decision.status,
+        headers: decision.headers,
+      });
+    }
+
+    return handler(request, decision.verification);
+  };
+}
+
