@@ -13,8 +13,9 @@ Structure: **Flash Grant (1 Milestone)**
 - **Builder / Team:** MeshFrontLab
 - **GitHub:** `https://github.com/cy53rg`
 - **Public Artifact Repo:** `https://github.com/cy53rg/agentlaunch-mcp`
-- **X (Twitter):** `<PASTE YOUR X HANDLE HERE>`
-- **BSC Payout Wallet (EIP-55 Checksummed):** `<PASTE YOUR EIP-55 CHECKSUMMED BSC WALLET ADDRESS HERE>`
+- **X (Twitter):** `@o_optiq` (`https://x.com/o_optiq`)
+- **BSC Payout Wallet (EIP-55 Checksummed):** `0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5`
+- **Live Browser Playground (GitHub Pages):** `https://cy53rg.github.io/agentlaunch-mcp/`
 
 ### 2. Domain
 `Domain B: Agent Infrastructure & Tooling`
