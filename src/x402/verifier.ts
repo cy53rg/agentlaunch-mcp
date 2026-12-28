@@ -154,6 +154,9 @@ export interface VerifyX402Input {
   expectedAsset?: X402Asset;
   expectedNetwork?: BscNetwork;
   replayStore?: ReplayStore;
+  minConfirmations?: number;
+  maxTxAgeSeconds?: number;
+  nowSeconds?: number;
   rpcUrl?: string;
   client?: PublicClient;
 }
@@ -223,6 +226,39 @@ export async function verifyX402BscPayment(
     };
   }
 
+  let confirmations: number | undefined;
+  if (input.minConfirmations !== undefined && input.minConfirmations > 0) {
+    const latestBlock = await client.getBlockNumber();
+    const diff = Number(latestBlock - receipt.blockNumber) + 1;
+    confirmations = diff;
+    if (diff < input.minConfirmations) {
+      return {
+        valid: false,
+        txHash: proof.txHash,
+        blockNumber: receipt.blockNumber.toString(),
+        confirmations: diff,
+        reason: `Insufficient confirmations: ${diff} observed, ${input.minConfirmations} required.`,
+      };
+    }
+  }
+
+  let txAgeSeconds: number | undefined;
+  if (input.maxTxAgeSeconds !== undefined && input.maxTxAgeSeconds > 0) {
+    const block = await client.getBlock({ blockNumber: receipt.blockNumber });
+    const nowSec = input.nowSeconds ?? Math.floor(Date.now() / 1000);
+    const age = nowSec - Number(block.timestamp);
+    txAgeSeconds = age;
+    if (age > input.maxTxAgeSeconds) {
+      return {
+        valid: false,
+        txHash: proof.txHash,
+        blockNumber: receipt.blockNumber.toString(),
+        txAgeSeconds: age,
+        reason: `Stale transaction rejected: age ${age}s exceeds maxTxAgeSeconds (${input.maxTxAgeSeconds}s).`,
+      };
+    }
+  }
+
   for (const log of receipt.logs) {
     if (getAddress(log.address) !== expectedAssetAddress) {
       continue;
@@ -263,6 +299,8 @@ export async function verifyX402BscPayment(
         amountRaw: value.toString(),
         amountFormatted: formatUnits(value, 18),
         blockNumber: receipt.blockNumber.toString(),
+        ...(confirmations !== undefined ? { confirmations } : {}),
+        ...(txAgeSeconds !== undefined ? { txAgeSeconds } : {}),
       };
     } catch {
       // Non-Transfer event from same token contract

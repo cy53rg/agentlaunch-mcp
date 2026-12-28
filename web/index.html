@@ -133,6 +133,24 @@
         <button id="btnPlan">Validate Dry-Run Payload</button>
         <pre id="outPlan">Click "Validate Dry-Run Payload" to verify schema and generate an @fetchai/agent-launch-sdk payload.</pre>
       </section>
+
+      <section class="card">
+        <h2>4. Live BSC x402 FET Receipt Verifier</h2>
+        <div>
+          <label for="verifyTx">BSC Transaction Hash (0x...)</label>
+          <input id="verifyTx" placeholder="0x..." />
+        </div>
+        <div>
+          <label for="verifyPayTo">Expected Recipient (payTo)</label>
+          <input id="verifyPayTo" value="0x0EAa4D0e6776d78DEB6569c05563F45F22c16Db5" />
+        </div>
+        <div>
+          <label for="verifyMin">Minimum Amount (FET)</label>
+          <input id="verifyMin" value="0.1" />
+        </div>
+        <button id="btnVerifyTx">Verify Receipt Live on BSC</button>
+        <pre id="outVerifyTx">Paste any BSC FET transfer tx hash to inspect Transfer logs live via eth_getTransactionReceipt.</pre>
+      </section>
     </div>
 
     <footer>
@@ -238,6 +256,51 @@
         sdkPayload: { agentAddress, name, symbol, description, chainId: 56, category: "infrastructure" },
         note: valid ? "Ready for @fetchai/agent-launch-sdk tokenize() after human review." : "Fix invalid fields above."
       }, null, 2);
+    });
+
+    const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+    document.getElementById("btnVerifyTx").addEventListener("click", async () => {
+      const out = document.getElementById("outVerifyTx");
+      const txHash = document.getElementById("verifyTx").value.trim();
+      const payTo = document.getElementById("verifyPayTo").value.trim().toLowerCase();
+      const minStr = document.getElementById("verifyMin").value.trim();
+      const url = document.getElementById("rpcUrl").value.trim();
+      if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) {
+        out.textContent = JSON.stringify({ valid: false, reason: "Enter a valid 32-byte 0x BSC transaction hash." }, null, 2);
+        return;
+      }
+      out.textContent = "Fetching live BSC receipt...";
+      try {
+        const receipt = await rpc(url, "eth_getTransactionReceipt", [txHash]);
+        if (!receipt) {
+          out.textContent = JSON.stringify({ valid: false, reason: "Receipt not found on BSC Mainnet." }, null, 2);
+          return;
+        }
+        const fetAddr = TOKENS.FET.toLowerCase();
+        const parts = minStr.split(".");
+        const minRaw = BigInt(parts[0] || "0") * (10n ** 18n) + BigInt((parts[1] || "").padEnd(18, "0").slice(0, 18) || "0");
+        const match = (receipt.logs || []).find((l) =>
+          (l.address || "").toLowerCase() === fetAddr &&
+          l.topics && l.topics[0] === TRANSFER_TOPIC &&
+          l.topics[2] && ("0x" + l.topics[2].slice(26).toLowerCase()) === payTo
+        );
+        if (!match) {
+          out.textContent = JSON.stringify({ valid: false, status: receipt.status, reason: "No matching BSC FET Transfer log to expected payTo." }, null, 2);
+          return;
+        }
+        const rawVal = BigInt(match.data);
+        out.textContent = JSON.stringify({
+          valid: receipt.status === "0x1" && rawVal >= minRaw,
+          txHash,
+          blockNumber: parseInt(receipt.blockNumber, 16),
+          payer: "0x" + match.topics[1].slice(26),
+          recipient: "0x" + match.topics[2].slice(26),
+          amountWei: rawVal.toString(),
+          meetsMinimum: rawVal >= minRaw
+        }, null, 2);
+      } catch (e) {
+        out.textContent = JSON.stringify({ valid: false, error: e.message }, null, 2);
+      }
     });
   </script>
 </body>

@@ -117,31 +117,69 @@ export async function fetchAgentLaunchToken(
   options: FetchTokenOptions
 ): Promise<AgentLaunchTokenSummary> {
   const network: BscNetwork = options.network ?? "bsc-mainnet";
-  const apiBase = (options.apiBaseUrl ?? "https://api.agent-launch.ai").replace(/\/$/, "");
+  const apiBase = (options.apiBaseUrl ?? "https://agent-launch.ai/api").replace(/\/$/, "");
   const fetcher = options.fetchImpl ?? fetch;
+  const targetLower = options.address.toLowerCase();
 
   try {
-    const resp = await fetcher(`${apiBase}/v1/tokens/${options.address}`, {
+    const resp = await fetcher(`${apiBase}/tokens`, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(8_000),
     });
     if (resp.ok) {
-      const data = (await resp.json()) as Record<string, unknown>;
-      return {
-        address: options.address,
-        network,
-        source: "agentlaunch-api",
-        name: typeof data.name === "string" ? data.name : null,
-        symbol: typeof data.symbol === "string" ? data.symbol : null,
-        priceFet: data.price_fet !== undefined ? String(data.price_fet) : null,
-        marketCapFet: data.market_cap_fet !== undefined ? String(data.market_cap_fet) : null,
-        graduated: typeof data.graduated === "boolean" ? data.graduated : null,
-        onChainVerified: true,
-        explorerUrl:
-          network === "bsc-mainnet"
-            ? `https://bscscan.com/token/${options.address}`
-            : `https://testnet.bscscan.com/token/${options.address}`,
-      };
+      const raw = (await resp.json()) as unknown;
+      const list: Record<string, unknown>[] = Array.isArray(raw)
+        ? (raw as Record<string, unknown>[])
+        : Array.isArray((raw as { tokens?: unknown })?.tokens)
+          ? ((raw as { tokens: Record<string, unknown>[] }).tokens)
+          : Array.isArray((raw as { data?: unknown })?.data)
+            ? ((raw as { data: Record<string, unknown>[] }).data)
+            : raw && typeof raw === "object"
+              ? [raw as Record<string, unknown>]
+              : [];
+
+      const data = list.find((item) => {
+        const addr = String(item.address ?? item.token_address ?? item.contract_address ?? "").toLowerCase();
+        return addr === targetLower;
+      }) ?? (list.length === 1 && !list[0]?.address && !list[0]?.token_address ? list[0] : undefined);
+
+      if (data) {
+        const graduated =
+          typeof data.listed === "boolean"
+            ? data.listed
+            : typeof data.graduated === "boolean"
+              ? data.graduated
+              : null;
+        return {
+          address: options.address,
+          network,
+          source: "agentlaunch-api",
+          name: typeof data.name === "string" ? data.name : null,
+          symbol: typeof data.symbol === "string" ? data.symbol : null,
+          priceFet:
+            data.price !== undefined
+              ? String(data.price)
+              : data.price_fet !== undefined
+                ? String(data.price_fet)
+                : null,
+          priceUsd: data.price_usd !== undefined ? String(data.price_usd) : null,
+          marketCapFet:
+            data.market_cap !== undefined
+              ? String(data.market_cap)
+              : data.market_cap_fet !== undefined
+                ? String(data.market_cap_fet)
+                : null,
+          graduated,
+          progress: typeof data.progress === "number" ? data.progress : null,
+          holders: typeof data.holders === "number" ? data.holders : null,
+          agentId: typeof data.agentId === "string" ? data.agentId : typeof data.agent_id === "string" ? data.agent_id : null,
+          onChainVerified: true,
+          explorerUrl:
+            network === "bsc-mainnet"
+              ? `https://bscscan.com/token/${options.address}`
+              : `https://testnet.bscscan.com/token/${options.address}`,
+        };
+      }
     }
   } catch {
     // Fall back to direct BNB Chain RPC inspection
@@ -160,8 +198,12 @@ export async function fetchAgentLaunchToken(
     name: onChain.erc20.name,
     symbol: onChain.erc20.symbol,
     priceFet: null,
+    priceUsd: null,
     marketCapFet: null,
     graduated: null,
+    progress: null,
+    holders: null,
+    agentId: null,
     onChainVerified: onChain.hasBytecode,
     explorerUrl: onChain.explorerUrl,
   };

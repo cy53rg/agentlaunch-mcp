@@ -54,8 +54,12 @@ export interface AgentLaunchTokenSummary {
   name: string | null;
   symbol: string | null;
   priceFet: string | null;
+  priceUsd: string | null;
   marketCapFet: string | null;
   graduated: boolean | null;
+  progress: number | null;
+  holders: number | null;
+  agentId: string | null;
   onChainVerified: boolean;
   explorerUrl: string;
 }

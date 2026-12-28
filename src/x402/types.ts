@@ -46,6 +46,8 @@ export interface X402VerificationResult {
   amountRaw?: string;
   amountFormatted?: string;
   blockNumber?: string;
+  confirmations?: number;
+  txAgeSeconds?: number;
 }
 
 export interface X402ProbeFinding {

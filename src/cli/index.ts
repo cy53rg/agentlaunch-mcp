@@ -2,7 +2,13 @@
 import { preflightToken, preflightWallet, type BscNetwork } from "../bsc/index.js";
 import { planTokenize, type TokenizeRequest } from "../launch/index.js";
 import { startStdioMcpServer } from "../mcp/server.js";
-import { createX402Challenge, probeX402Endpoint, type X402Asset } from "../x402/index.js";
+import {
+  FileReplayStore,
+  createX402Challenge,
+  probeX402Endpoint,
+  verifyX402BscPayment,
+  type X402Asset,
+} from "../x402/index.js";
 
 function parseFlags(args: string[]): { positional: string[]; flags: Record<string, string> } {
   const positional: string[] = [];
@@ -48,6 +54,9 @@ Usage:
 
   agentlaunch-mcp x402-challenge --pay-to <addr> --amount <num> [--asset FET|USDC|USDT] [--network bsc-mainnet|bsc-testnet] [--resource <path>]
       Generate an HTTP 402 x402 payment challenge for BNB Chain settlement.
+
+  agentlaunch-mcp x402-verify --tx <hash> --pay-to <addr> --amount <num> [--asset FET|USDC|USDT] [--network bsc-mainnet|bsc-testnet] [--min-confirmations <n>] [--max-age <sec>] [--replay-file <path>]
+      Verify an on-chain BSC ERC-20 Transfer receipt with replay, confirmation, and freshness guards.
 `);
 }
 
@@ -138,6 +147,32 @@ async function main(): Promise<void> {
       description: flags.description,
     });
     console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
+  if (command === "x402-verify") {
+    const txHash = flags.tx ?? positional[0];
+    const payTo = flags["pay-to"];
+    const amount = flags.amount;
+    if (!txHash || !payTo || !amount) {
+      throw new Error("Missing required --tx, --pay-to, and --amount flags.");
+    }
+    const asset = (flags.asset === "USDC" || flags.asset === "USDT" ? flags.asset : "FET") as X402Asset;
+    const headerValue = JSON.stringify({ txHash, network, asset, payer: flags.payer });
+    const replayStore = flags["replay-file"] ? new FileReplayStore(flags["replay-file"]) : undefined;
+    const result = await verifyX402BscPayment({
+      headerValue,
+      expectedPayTo: payTo,
+      expectedMinAmount: amount,
+      expectedAsset: asset,
+      expectedNetwork: network,
+      minConfirmations: flags["min-confirmations"] ? Number(flags["min-confirmations"]) : undefined,
+      maxTxAgeSeconds: flags["max-age"] ? Number(flags["max-age"]) : undefined,
+      replayStore,
+      rpcUrl: flags.rpc,
+    });
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.valid) process.exitCode = 1;
     return;
   }
 
