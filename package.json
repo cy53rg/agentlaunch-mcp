@@ -24,10 +24,15 @@
     "./launch": {
       "types": "./dist/launch/index.d.ts",
       "import": "./dist/launch/index.js"
+    },
+    "./pq": {
+      "types": "./dist/pq/index.d.ts",
+      "import": "./dist/pq/index.js"
     }
   },
   "files": [
     "dist",
+    "cbom.json",
     "README.md",
     "LICENSE"
   ],

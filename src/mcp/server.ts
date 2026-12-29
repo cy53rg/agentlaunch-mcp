@@ -3,6 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { preflightToken, preflightWallet } from "../bsc/index.js";
 import { AgentLaunchCategorySchema, fetchAgentLaunchToken, planTokenize } from "../launch/index.js";
+import { evaluatePqReadiness } from "../pq/index.js";
 import {
   InMemoryReplayStore,
   createX402Challenge,
@@ -141,6 +142,28 @@ export function createAgentLaunchMcpServer() {
     },
     async (args) => {
       const result = await verifyX402BscPayment({ ...args, replayStore });
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      };
+    }
+  );
+
+  server.tool(
+    "bsc_pq_readiness",
+    "Evaluate post-quantum readiness for a BNB Chain account, launchpad admin key, or x402 payment verifier and return a deterministic PASS/WARN/FAIL score, findings, and migration guidance.",
+    {
+      address: z.string().optional(),
+      chain: z.string().default("bsc-mainnet"),
+      outboundTxCount: z.number().int().nonnegative().default(0),
+      isSmartAccount: z.boolean().default(false),
+      staticUpgradeAdmin: z.boolean().default(false),
+      hardcodedEcrecoverOrBn254: z.boolean().default(false),
+      hasHybridReceipts: z.boolean().default(false),
+      hasCbom: z.boolean().default(false),
+      tlsHybridKex: z.boolean().default(false),
+    },
+    async (args) => {
+      const result = evaluatePqReadiness({ ...args, chain: args.chain ?? "bsc-mainnet" });
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };

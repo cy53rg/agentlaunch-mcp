@@ -10,7 +10,7 @@ function parseToolJson(result: unknown): Record<string, unknown> {
 }
 
 describe("agentlaunch-mcp server end-to-end", () => {
-  it("lists all 7 tools and executes real dry-run planning, x402 challenges, and SSRF guard over InMemoryTransport", async () => {
+  it("lists all 8 tools and executes real dry-run planning, x402 challenges, PQ readiness, and SSRF guard over InMemoryTransport", async () => {
     const server = createAgentLaunchMcpServer();
     const client = new Client({ name: "agentlaunch-test", version: "1.0.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -25,6 +25,7 @@ describe("agentlaunch-mcp server end-to-end", () => {
     expect(names).toEqual([
       "agentlaunch_get_token",
       "agentlaunch_plan_tokenize",
+      "bsc_pq_readiness",
       "bsc_preflight_token",
       "bsc_preflight_wallet",
       "x402_build_challenge",
@@ -69,6 +70,15 @@ describe("agentlaunch-mcp server end-to-end", () => {
       }),
     );
     expect(ssrfRes.safeToPay).toBe(false);
+
+    const pqRes = parseToolJson(
+      await client.callTool({
+        name: "bsc_pq_readiness",
+        arguments: { isSmartAccount: true, hasHybridReceipts: true, hasCbom: true, tlsHybridKex: true },
+      }),
+    );
+    expect(pqRes.chain).toBe("bsc-mainnet");
+    expect(pqRes.pqReadiness).toBe("PASS");
 
     await client.close();
     await server.close();
