@@ -23,6 +23,7 @@ Autonomous AI agents launching tokens or paying for tools on Fetch.ai **Agent La
 | `x402_probe_endpoint` | Read-only pre-pay inspection of any HTTPS x402 endpoint (refuses non-HTTPS remote URLs) |
 | `x402_build_challenge` | Generate an x402 HTTP 402 challenge payload and `X-PAYMENT-REQUIRED` header for FET, USDC, or USDT |
 | `x402_verify_payment` | Verify an `X-PAYMENT` transaction receipt on BNB Chain with replay protection |
+| `bsc_pq_readiness` | Compute deterministic BNB Chain post-quantum readiness (`PASS`/`WARN`/`FAIL`) and NIST FIPS 203/204 receipt payload budgets |
 
 ## Quick Start
 
