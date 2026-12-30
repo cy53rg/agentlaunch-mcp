@@ -41,8 +41,8 @@ Add to your MCP client configuration (see `examples/mcp-client-config.json`):
 {
   "mcpServers": {
     "agentlaunch-mcp": {
-      "command": "npx",
-      "args": ["-y", "agentlaunch-mcp", "serve"]
+      "command": "node",
+      "args": ["/path/to/agentlaunch-mcp/dist/cli/index.js", "serve"]
     }
   }
 }
